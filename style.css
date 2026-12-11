@@ -662,3 +662,11 @@ button:focus-visible {
 #body-history,#well-history { margin-top: 16px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
 #well-duration { margin: 0; font-size: 14px; letter-spacing: 0; }
 @media (max-width: 360px) { :is(#profile,#wellness) .food-grid { grid-template-columns: minmax(0,1fr); } }
+
+/* v1.0 onboarding */
+#intro-dialog{color:var(--text);background:var(--card);border:1px solid #343b40;border-radius:24px;width:min(420px,calc(100% - 32px));max-height:85dvh;padding:24px;text-align:center;overflow:auto;}
+#intro-dialog::backdrop{background:rgba(0,0,0,.82);}
+.intro-brand{font-size:30px;font-weight:900;font-style:italic;}.intro-brand span{color:var(--accent);}
+#intro-icon{font-size:48px;margin:18px 0;}#intro-title{font-size:25px;margin:12px 0;}#intro-text{color:var(--muted);line-height:1.55;}
+.intro-dots{display:flex;justify-content:center;gap:8px;margin:24px 0;}.intro-dots span{width:8px;height:8px;border-radius:50%;background:#50575b;}.intro-dots .current{background:var(--accent);}
+#intro-dialog button{margin-top:10px;}#intro-dialog [hidden]{display:none!important;}

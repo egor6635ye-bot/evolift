@@ -858,11 +858,12 @@ renderDb();
 (()=>{
 const el=id=>document.getElementById(id), today=()=>dayKey(new Date());
 const key='evolift_wellness_v1';
-let data={profile:{name:'Егор',age:'',height:'',target:'Не выбрана',experience:'Не указан',water:2500,sleep:8},sleep:{},weight:{}};
+let data={profile:{name:'',age:'',height:'',target:'Не выбрана',experience:'Не указан',water:2500,sleep:8},sleep:{},weight:{}};
 try{const old=JSON.parse(localStorage.getItem(key));if(old?.profile&&old.sleep&&old.weight)data=old;}catch(e){}
 function save(next){try{localStorage.setItem(key,JSON.stringify(next));data=next;return true;}catch(e){alert('Не удалось сохранить данные');return false;}}
+if(!data.profile.name){data.profile.name=String(window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name||'').trim().slice(0,40);}
 const fields=['name','age','height','target','experience','water','sleep'];
-function profile(){fields.forEach(k=>el('personal-'+k).value=data.profile[k]);el('personal-greeting').textContent='Привет, '+data.profile.name+'! 👋';waterGoal=Number(data.profile.water)||2500;el('home-water-goal').textContent='из '+(waterGoal/1000).toLocaleString('ru-RU')+' л';el('water-goal-label').textContent='из '+waterGoal+' мл';updateWater();}
+function profile(){fields.forEach(k=>el('personal-'+k).value=data.profile[k]);el('personal-greeting').textContent=data.profile.name?'Привет, '+data.profile.name+'! 👋':'Привет! 👋';waterGoal=Number(data.profile.water)||2500;el('home-water-goal').textContent='из '+(waterGoal/1000).toLocaleString('ru-RU')+' л';el('water-goal-label').textContent='из '+waterGoal+' мл';updateWater();}
 el('personal-form').onsubmit=e=>{e.preventDefault();const p=Object.fromEntries(fields.map(k=>[k,el('personal-'+k).value.trim()]));if(!p.name)return;p.water=Number(p.water);p.sleep=Number(p.sleep);if(save({...data,profile:p})){profile();renderWell();alert('Профиль сохранён');}};
 const metrics=['quality','energy','fatigue','feeling'];metrics.forEach(k=>{for(let i=1;i<=5;i++){const o=document.createElement('option');o.value=i;o.textContent=i+' / 5'+(i===1?' — низкий':i===5?' — высокий':'');el('well-'+k).append(o);}});
 function minutes(a,b){if(!a||!b)return 0;const m=t=>{const [h,n]=t.split(':').map(Number);return h*60+n;};return (m(b)-m(a)+1440)%1440;}
@@ -877,4 +878,20 @@ el('well-delete').onclick=()=>{const sleep={...data.sleep};if(!sleep[el('well-da
 function renderWeight(){const box=el('body-history');box.replaceChildren();Object.keys(data.weight).sort().reverse().forEach(d=>line(box,d+' · '+data.weight[d]+' кг',()=>{if(!confirm('Удалить запись веса?'))return;const weight={...data.weight};delete weight[d];if(save({...data,weight}))renderWeight();}));if(!box.children.length)box.textContent='Пока нет записей';}
 el('body-date').value=today();el('body-date').max=today();el('body-date').onchange=()=>el('body-weight').value=data.weight[el('body-date').value]||'';el('body-form').onsubmit=e=>{e.preventDefault();if(save({...data,weight:{...data.weight,[el('body-date').value]:Number(el('body-weight').value)}}))renderWeight();};
 profile();loadWell();renderWeight();el('body-date').onchange();
+})();
+
+// v1.0: Telegram presentation and onboarding (not authentication)
+(()=>{
+ const tg=window.Telegram?.WebApp;
+ if(tg){for(const [method,args] of [['setHeaderColor',['#0A0C0E']],['setBackgroundColor',['#0A0C0E']],['setBottomBarColor',['#0A0C0E']],['expand',[]],['ready',[]]]){try{tg[method]?.(...args);}catch(e){}}}
+ const el=id=>document.getElementById(id), dialog=el('intro-dialog'), key='evolift_intro_v1';
+ const slides=[['⚡','Добро пожаловать в EVOLIFT','Тренируйся, следи за питанием и становись сильнее в своём темпе.'],['🏋️','Тренировки','Выбери готовую программу или создай свою. Записывай подходы, используй таймер и планируй отдых.'],['🍎','Питание','Ищи продукты в базе, вводи штрихкод или добавляй продукты вручную. Указывай порцию для расчёта КБЖУ.'],['📈','Твой прогресс','Следи за рекордами, водой, сном и весом. Настрой личные цели в профиле. Пока данные хранятся на этом устройстве.']];
+ let step=0;
+ function render(){const [icon,title,desc]=slides[step];el('intro-icon').textContent=icon;el('intro-title').textContent=title;el('intro-text').textContent=desc;el('intro-step').textContent=`Знакомство · ${step+1} из ${slides.length}`;el('intro-next').textContent=step===slides.length-1?'Начать':'Далее';el('intro-back').hidden=step===0;el('intro-dots').replaceChildren(...slides.map((_,i)=>{const dot=document.createElement('span');dot.className=i===step?'current':'';return dot;}));}
+ function start(){step=0;render();if(!dialog.open)dialog.showModal();}
+ function finish(){try{localStorage.setItem(key,'1');}catch(e){}dialog.close();}
+ el('intro-next').onclick=()=>{if(step===slides.length-1)finish();else{step++;render();}};
+ el('intro-back').onclick=()=>{if(step>0){step--;render();}};
+ el('intro-skip').onclick=finish;dialog.addEventListener('cancel',e=>{e.preventDefault();finish();});el('intro-reopen').onclick=start;
+ try{if(localStorage.getItem(key)!=='1')start();}catch(e){start();}
 })();
