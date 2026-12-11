@@ -1,0 +1,664 @@
+
+:root {
+    --background: #0A0C0E;
+    --card: #191D20;
+    --accent: #C4FF00;
+    --text: #F5F5F5;
+    --muted: #A0A6AD;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.app {
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 24px 20px 110px;
+}
+
+/* Логотип и шапка */
+
+.header {
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #292E32;
+}
+
+.logo {
+    font-size: 34px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+.slogan {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin: 6px 0 0;
+}
+
+/* Заголовки и текст */
+
+h1 {
+    font-size: 28px;
+    margin: 0 0 8px;
+}
+
+h2 {
+    font-size: 22px;
+    margin: 12px 0;
+}
+
+h3 {
+    font-size: 16px;
+    margin: 0 0 14px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 6px 0;
+}
+
+.accent {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+/* Экраны приложения */
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+    animation: appear 0.25s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Карточки */
+
+.card {
+    background: var(--card);
+    border: 1px solid #292E32;
+    border-radius: 20px;
+    padding: 18px;
+}
+
+.level-card {
+    margin: 24px 0 16px;
+}
+
+.progress-bar {
+    height: 7px;
+    background: #343A3F;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 10px;
+}
+
+/* Карточка тренировки */
+
+.workout-card {
+    background: linear-gradient(
+        135deg,
+        #263719,
+        #141B11
+    );
+    border: 1px solid #3C5028;
+    margin-bottom: 28px;
+}
+
+.workout-card h2 {
+    font-size: 26px;
+}
+
+/* Основная кнопка */
+
+.primary-button {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 20px;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--background);
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.primary-button:hover {
+    background: #D5FF55;
+}
+
+.primary-button:active {
+    transform: scale(0.98);
+}
+
+/* Статистика дня */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.stats-grid h2 {
+    font-size: 24px;
+    margin: 8px 0;
+}
+
+.stat-icon {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+/* Нижняя навигация */
+
+.navigation {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    background: #111518;
+    border-top: 1px solid #292E32;
+    padding: 12px 4px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 100;
+}
+
+.nav-button {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 10px;
+    cursor: pointer;
+    padding: 6px 0;
+    transition: 0.2s;
+}
+
+.nav-button span {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 6px;
+}
+
+.nav-button.active {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.nav-button:hover {
+    color: var(--accent);
+}
+
+button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Адаптация под маленькие экраны */
+
+@media (max-width: 360px) {
+    .app {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    .stats-grid h2 {
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Трекер воды */
+
+.water-card {
+    margin-top: 24px;
+    text-align: center;
+}
+
+.water-ring {
+    width: 210px;
+    height: 210px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin: 28px auto;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--accent) 0%,
+        #30363B 0%
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.water-ring-inner {
+    width: 88%;
+    height: 88%;
+    border-radius: 50%;
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#water-value {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--accent);
+}
+
+.water-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.water-button {
+    background: #252B30;
+    border: 1px solid #343A3F;
+    color: var(--text);
+    padding: 14px 4px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.water-button span {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.water-button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.water-button:active {
+    transform: scale(0.95);
+}
+
+#water-percent {
+    margin-top: 20px;
+}
+
+.reset-button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 12px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.reset-button:hover {
+    color: var(--text);
+}
+
+/* EVOLIFT — раздел тренировок */
+
+.today-workout {
+    margin-top: 24px;
+}
+
+.program-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.program-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid #292E32;
+    border-radius: 18px;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.program-card:hover {
+    border-color: var(--accent);
+}
+
+.program-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background: #28351C;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.program-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.program-info .accent {
+    margin: 0 0 6px;
+    font-size: 10px;
+}
+
+.program-info h3 {
+    font-size: 16px;
+    margin: 0 0 6px;
+}
+
+.program-info .subtitle {
+    font-size: 12px;
+    margin: 0;
+}
+
+.program-arrow {
+    font-size: 28px;
+    color: var(--muted);
+}
+
+.outline-button {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 20px;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.outline-button:hover {
+    background: #202D17;
+}
+
+.program-card:disabled,
+.primary-button:disabled,
+.outline-button:disabled {
+    cursor: default;
+}
+
+@media (max-width: 360px) {
+    .program-card {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .program-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* Экран активной тренировки */
+
+.exercise-card {
+    margin-top: 24px;
+}
+
+.set-row {
+    display: grid;
+    grid-template-columns: 48px 1fr 1fr 28px;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    text-align: center;
+    border-bottom: 1px solid #30363B;
+}
+
+.set-header {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 20px;
+}
+
+.set-row input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 4px;
+    background: #252B30;
+    border: 1px solid #343A3F;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 16px;
+    text-align: center;
+}
+
+.set-row input:focus {
+    outline: 1px solid var(--accent);
+}
+
+.set-check {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.set-row.completed {
+    background: #263719;
+    border-radius: 8px;
+}
+
+.timer-card {
+    margin-top: 16px;
+    text-align: center;
+}
+
+#rest-timer {
+    color: var(--accent);
+    font-size: 42px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    margin: 12px 0;
+}
+
+/* EVOLIFT — таймер отдыха */
+
+.timer-ring {
+    width: 200px;
+    aspect-ratio: 1;
+    max-width: 100%;
+    margin: 24px auto;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--accent) 100%,
+        #30363B 100%
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.timer-ring-inner {
+    width: 90%;
+    height: 90%;
+    border-radius: 50%;
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.timer-ring-inner #rest-timer {
+    margin: 0;
+}
+
+.timer-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.timer-button {
+    min-height: 48px;
+    padding: 12px;
+    background: #252B30;
+    border: 1px solid #343A3F;
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.timer-button:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* Неактивные кнопки переключения */
+
+#prev-exercise:disabled,
+#next-exercise:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+}
+/* EVOLIFT — управление подходами */
+
+.set-row {
+    grid-template-columns: 24px minmax(0, 1fr)
+        minmax(0, 1fr) 28px 34px;
+    gap: 6px;
+}
+
+.delete-set {
+    width: 34px;
+    height: 40px;
+    background: transparent;
+    border: 1px solid #343A3F;
+    border-radius: 8px;
+    color: #A0A6AD;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.delete-set:hover {
+    color: #FF6464;
+    border-color: #FF6464;
+}
+
+.delete-set:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
+
+#sets-summary {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+}
+
+#add-set {
+    margin-top: 16px;
+}
+
+#add-set:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.history-card { margin-top: 24px; line-height: 1.6; }
+.history-card details { padding: 12px 0; border-bottom: 1px solid #343A3F; }
+.history-card summary { cursor: pointer; color: var(--accent); }
+#finish-workout { margin-top: 24px; }
+
+#progress-exercise {width:100%;padding:12px;background:#242a2e;color:#f5f5f5;border:1px solid #444;border-radius:8px;margin:10px 0;font:inherit;}
+.record-line {padding:10px 0;border-bottom:1px solid #343a3f;overflow-wrap:anywhere;}
+.weight-chart-row {display:grid;grid-template-columns:45px minmax(0,1fr) 76px;align-items:center;gap:8px;margin:12px 0;font-size:12px;}
+.weight-track {height:12px;background:#343a3f;border-radius:6px;overflow:hidden;}
+.weight-track div {height:100%;background:#c4ff00;border-radius:6px;}
+#progress-totals {margin-bottom:24px;}
+.custom-row{display:grid;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #343A3F}.custom-row input,.custom-row select,#custom-name{display:block;width:100%;min-width:0;background:#252B30;color:var(--text);border:1px solid #343A3F;border-radius:8px;padding:12px;font-size:16px}.custom-row label{color:var(--muted);font-size:14px}.custom-row .outline-button{margin-top:0}.custom-plan{margin:12px 0;overflow-wrap:anywhere}#custom-name{margin-top:8px}
+
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}.cal-nav h2{font-size:18px;text-transform:capitalize}.cal-nav button,.cal-day{background:#252B30;color:var(--text);border:1px solid #343A3F;border-radius:8px;min-height:36px;cursor:pointer}.cal-nav button{width:38px;font-size:24px}.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;align-items:center}.cal-grid span{font-size:11px;color:var(--muted)}.cal-day.cal-done{background:var(--accent);color:#0A0C0E}.cal-day.cal-plan{background:#244a83;color:white}.cal-day.cal-rest{background:#525960}.cal-day.cal-selected{outline:2px solid white;outline-offset:1px}.cal-day.cal-today{font-weight:bold;text-decoration:underline}.cal-detail{margin-top:16px}.cal-detail select{display:block;width:100%;padding:12px;background:#252B30;color:var(--text);border:1px solid #343A3F;border-radius:8px;margin-top:8px}.cal-detail button:disabled{opacity:.35}.cal-detail label{display:block;margin-top:16px}
+
+.food-card{margin-top:16px;overflow-wrap:anywhere}.food-card label{display:block;color:var(--muted);font-size:14px}.food-card input,.food-card select{display:block;width:100%;min-width:0;background:#252B30;color:var(--text);border:1px solid #343A3F;border-radius:8px;padding:10px;font:inherit;margin:6px 0 12px;color-scheme:dark}.food-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.food-card progress{width:100%;height:10px;accent-color:var(--accent)}.food-card summary{cursor:pointer;color:var(--accent);margin-top:16px}.food-entry{border-top:1px solid #343A3F;padding:12px 0}.food-entry button{margin-top:6px;padding:8px}.food-card [hidden]{display:none}
+
+.food-card .db-panel-summary{margin:0;font-size:19px;font-weight:700;padding:8px 0;cursor:pointer}.db-panel-summary span{display:block;font-size:13px;font-weight:400;color:var(--muted);margin:6px 0 0 18px}#db-panel[open]>.food-form{margin-top:16px}#db-results{max-height:420px;overflow-y:auto;overscroll-behavior-y:contain;padding-right:4px}
+
+/* v0.9.1 — profile and recovery forms */
+:is(#profile,#wellness) > .card { margin-top: 16px; }
+:is(#profile,#wellness) .food-form { display: grid; gap: 14px; }
+:is(#profile,#wellness) .food-grid { gap: 12px; }
+:is(#profile,#wellness) .food-form label { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+:is(#profile,#wellness) .food-form :is(input,select) { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 46px; padding: 11px 12px; border: 1px solid #343A3F; border-radius: 10px; background: #252B30; color: var(--text); font: inherit; font-size: 16px; color-scheme: dark; }
+:is(#profile,#wellness) .food-form :is(input,select):focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+:is(#profile,#wellness) .food-form :is(.primary-button,.outline-button) { margin-top: 2px; }
+:is(#profile,#wellness) .card > .subtitle { margin-top: 14px; }
+#body-history,#well-history { margin-top: 16px; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+#well-duration { margin: 0; font-size: 14px; letter-spacing: 0; }
+@media (max-width: 360px) { :is(#profile,#wellness) .food-grid { grid-template-columns: minmax(0,1fr); } }

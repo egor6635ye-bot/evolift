@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVOLIFT</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <div class="app">
+
+        <header class="header">
+            <div class="logo">EVO<span>LIFT</span></div>
+            <p class="slogan">EVOLVE EVERY DAY</p>
+        </header>
+
+        <main>
+
+            <section id="home" class="screen active">
+
+                <h1 id="personal-greeting">Привет, Егор! 👋</h1>
+                <p class="subtitle">Стань лучше, чем вчера.</p>
+
+                <div class="card level-card">
+                    <h3>⚡ Уровень 1 · Новичок</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <p class="subtitle">0 / 100 XP</p>
+                </div>
+
+                <div class="card workout-card">
+                    <p class="accent">СЕГОДНЯШНЯЯ ТРЕНИРОВКА</p>
+                    <h2>Грудь и трицепс</h2>
+                    <p class="subtitle">6 упражнений · 60 минут</p>
+
+                    <button class="primary-button" data-screen="workouts">
+                        Начать тренировку
+                    </button>
+                </div>
+
+                <h2>Твой день</h2><div class="card"><p class="accent">СОН И ВОССТАНОВЛЕНИЕ</p><h2 id="well-home">Нет записи за сегодня</h2><button class="outline-button" data-screen="wellness">Заполнить дневник</button></div>
+
+                <div class="stats-grid">
+
+                    <div class="card">
+                        <div class="stat-icon">🔥</div>
+                        <p class="subtitle">Калории</p>
+                        <h2 id="food-home-total">0 ккал</h2>
+                        <p class="subtitle" id="food-home-goal">из 2800 ккал</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="stat-icon">💧</div>
+                        <p class="subtitle">Вода</p>
+                        <h2 id="home-water">0 л</h2>
+                        <p class="subtitle" id="home-water-goal">из 2,5 л</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            
+<section id="workouts" class="screen">
+
+    <h1>Тренировки</h1>
+    <p class="subtitle">Каждая тренировка — шаг вперёд.</p>
+
+    <div class="card workout-card today-workout">
+
+        <p class="accent">ТВОЯ ТРЕНИРОВКА СЕГОДНЯ</p>
+        <h2>Грудь и трицепс</h2>
+        <p class="subtitle">6 упражнений · 60 минут</p>
+
+       <button class="primary-button" id="start-workout">
+            Начать тренировку
+        </button>
+
+    </div>
+
+    <button class="outline-button" data-screen="calendar">📅 Календарь тренировок</button>
+<h2>Готовые программы</h2>
+
+    <div class="program-list">
+
+        <button class="program-card" data-program="fullbody">
+
+            <div class="program-icon">🏋️</div>
+
+            <div class="program-info">
+                <p class="accent">FULL BODY</p>
+                <h3>Всё тело</h3>
+                <p class="subtitle">
+                    3 дня в неделю · Начальный
+                </p>
+            </div>
+
+            <span class="program-arrow">›</span>
+
+        </button>
+
+        <button class="program-card" data-program="muscle">
+
+            <div class="program-icon">💪</div>
+
+            <div class="program-info">
+                <p class="accent">MUSCLE GROWTH</p>
+                <h3>Набор мышечной массы</h3>
+                <p class="subtitle">
+                    4 дня в неделю · Средний
+                </p>
+            </div>
+
+            <span class="program-arrow">›</span>
+
+        </button>
+
+        <button class="program-card" data-program="power">
+
+            <div class="program-icon">⚡</div>
+
+            <div class="program-info">
+                <p class="accent">POWER BUILD</p>
+                <h3>Развитие силы</h3>
+                <p class="subtitle">
+                    3 дня в неделю · Средний
+                </p>
+            </div>
+
+            <span class="program-arrow">›</span>
+
+        </button>
+
+    </div>
+
+    <h2>Мои тренировки</h2><div id="custom-list"></div>
+    <button class="outline-button" id="custom-workout">
+        + Создать свою тренировку
+    </button>
+
+</section>
+            
+
+<div></div><section id="custom-editor" class="screen"><h1>Своя тренировка</h1><div class="card"><label for="custom-name">Название</label><input id="custom-name" maxlength="80" placeholder="Например, Спина и бицепс"><div id="custom-rows"></div><button id="custom-add" class="outline-button">+ Упражнение</button><button id="custom-save" class="primary-button">Сохранить</button></div><button class="outline-button" data-screen="workouts">Отмена</button></section><section id="program-detail" class="screen"><h1 id="program-title"></h1><p class="subtitle" id="program-description"></p><div id="program-days"></div><button class="outline-button" data-screen="workouts">← К программам</button></section>
+<section id="active-workout" class="screen">
+
+    <p class="accent">АКТИВНАЯ ТРЕНИРОВКА</p>
+
+    <h1 id="active-title">Грудь и трицепс</h1>
+    <p class="subtitle" id="exercise-counter">
+    Упражнение 1 из 6
+</p>
+
+    <div class="card exercise-card">
+
+       <p class="accent" id="exercise-number">
+    УПРАЖНЕНИЕ 01
+</p>
+
+<h2 id="exercise-name">Жим штанги лёжа</h2>
+
+<p class="subtitle" id="exercise-muscles">
+    Грудные мышцы · Трицепс
+</p>
+
+       <div class="set-row set-header">
+    <span>№</span>
+    <span>Вес, кг</span>
+    <span>Повторы</span>
+    <span>✓</span>
+    <span>Удал.</span>
+</div>
+       
+<div id="exercise-sets"></div>
+
+<button class="outline-button" id="add-set">
+    + Добавить подход
+</button>
+
+<p class="subtitle" id="sets-summary">
+    Выполнено: 0 из 3 подходов
+</p>
+
+    
+</div>
+
+<div class="card timer-card">
+
+    <p class="accent">ВОССТАНОВЛЕНИЕ</p>
+    <h2>Отдых между подходами</h2>
+
+    <div class="timer-ring" id="timer-ring">
+
+        <div class="timer-ring-inner">
+            <div id="rest-timer">02:00</div>
+            <p class="subtitle" id="timer-status">
+                Ожидание подхода
+            </p>
+        </div>
+
+    </div>
+
+    <div class="timer-controls">
+
+        <button id="timer-add" class="timer-button">
+            +30 сек
+        </button>
+
+        <button id="timer-skip" class="timer-button">
+            Пропустить
+        </button>
+
+    </div>
+
+    <button id="timer-restart" class="primary-button">
+        Запустить заново
+    </button>
+
+</div>
+
+   <button class="primary-button" id="next-exercise">
+    Следующее упражнение →
+</button>
+
+<button class="outline-button" id="prev-exercise">
+    ← Предыдущее упражнение
+</button>
+    <button class="primary-button" id="finish-workout">Завершить тренировку</button>
+    <button class="outline-button" id="back-to-workouts">
+        Вернуться к тренировкам
+    </button>
+
+</section>
+
+<section id="nutrition" class="screen">
+
+    <h1>Питание</h1>
+    <p class="subtitle">Калории, КБЖУ и вода</p>
+
+    <div class="card food-card">
+<label for="food-date">Дата дневника</label><input id="food-date" type="date">
+<button id="food-today" class="outline-button">Сегодня</button>
+<div id="food-totals" aria-live="polite"></div>
+<details><summary>Настроить цели КБЖУ</summary><form id="food-goals" class="food-form"><div id="food-goal-fields" class="food-grid"></div><button class="primary-button">Сохранить цели</button></form></details>
+</div>
+<div class="card food-card"><details id="db-panel"><summary class="db-panel-summary">База продуктов <span>Поиск, фильтры и штрихкоды</span></summary><div class="food-form"><input id="db-query" placeholder="Например: рис бурый сухой" aria-label="Поиск продуктов"><select id="db-filter"><option value="all">Все продукты</option><option value="sport">Спортивные продукты</option><option value="fav">Избранное</option><option value="recent">Недавние</option><option value="mine">Мои продукты и блюда</option></select><details id="db-extra"><summary>Фильтры и сортировка</summary><div class="food-grid"><label>Категория<select id="db-category"><option value="0">Все</option><option value="1">Крупы и макароны</option><option value="2">Мясо и яйца</option><option value="3">Рыба</option><option value="4">Молочные</option><option value="5">Овощи и бобовые</option><option value="6">Фрукты и ягоды</option><option value="7">Орехи и семена</option><option value="8">Напитки</option><option value="9">Спортивное питание</option><option value="10">Готовые блюда</option><option value="11">Прочее</option></select></label><label>Состояние<select id="db-state"><option value="0">Все</option><option value="1">Сухой</option><option value="2">Сырой / свежий</option><option value="3">Варёный</option><option value="4">Жареный</option><option value="5">Запечённый</option><option value="6">Приготовленный</option><option value="7">Замороженный</option><option value="8">Не указано</option></select></label><label>КБЖУ на 100 г<select id="db-macro"><option value="0">Все</option><option value="1">Белок ≥ 15 г</option><option value="2">Калории ≤ 100</option><option value="3">Жиры ≤ 3 г</option><option value="4">Углеводы ≤ 5 г</option></select></label><label>Источник<select id="db-source"><option value="0">Все</option><option value="1">EVOLIFT</option><option value="2">Open Food Facts</option><option value="3">Личная база</option></select></label><label>Сортировка<select id="db-sort"><option value="0">По умолчанию</option><option value="1">Название А–Я</option><option value="2">Калории ↑</option><option value="3">Калории ↓</option><option value="4">Белки ↓</option><option value="5">Жиры ↑</option><option value="6">Углеводы ↑</option></select></label></div><button type="button" id="db-clear" class="outline-button">Сбросить фильтры</button><p class="subtitle">Категории и состояние определяются по названию; неизвестные значения не угадываются.</p></details><p id="db-count" class="subtitle"></p><button id="db-search" class="outline-button">Обновить внешний поиск</button><input id="db-code" inputmode="numeric" placeholder="Штрихкод" aria-label="Штрихкод"><button id="db-lookup" class="outline-button">Найти по штрихкоду</button><button id="db-camera" class="outline-button">Сканировать камерой</button><video id="db-video" hidden playsinline muted style="width:100%"></video><button id="db-stop" class="outline-button" hidden>Закрыть камеру</button><p id="db-status" class="subtitle" aria-live="polite"></p><div id="db-results"></div></div></details></div><div class="card food-card"><h2 id="food-form-title">Добавить продукт</h2>
+<form id="food-form" class="food-form">
+<label>Приём пищи<select id="food-meal"><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>Перекус</option></select></label>
+<label>Название<input id="food-name" required maxlength="100"></label>
+<label>Вес порции, г<input id="food-grams" type="number" min="0.1" max="10000" step="any" required></label>
+<p class="subtitle">Пищевая ценность на 100 г</p><div id="food-fields" class="food-grid"></div>
+<p id="food-preview" class="subtitle" aria-live="polite"></p>
+<button type="button" class="outline-button" id="db-save">Сохранить продукт в личную базу</button><button type="button" class="outline-button" id="db-recipe">Сохранить приём пищи как блюдо</button><button class="primary-button" id="food-submit">Добавить в дневник</button><button type="button" class="outline-button" id="food-cancel" hidden>Отменить редактирование</button>
+</form></div><div id="food-meals"></div>
+<div class="card water-card">
+
+        <p class="accent">ВОДНЫЙ БАЛАНС</p>
+        <h2>Трекер воды 💧</h2>
+
+        <div class="water-ring" id="water-ring">
+
+            <div class="water-ring-inner">
+                <p class="subtitle">Выпито сегодня</p>
+                <div id="water-value">0 мл</div>
+                <p class="subtitle" id="water-goal-label">из 2500 мл</p>
+            </div>
+
+        </div>
+
+        <div class="water-buttons">
+
+            <button class="water-button" data-water="150">
+                <span>💧</span>
+                +150 мл
+            </button>
+
+            <button class="water-button" data-water="250">
+                <span>🥛</span>
+                +250 мл
+            </button>
+
+            <button class="water-button" data-water="500">
+                <span>🚰</span>
+                +500 мл
+            </button>
+
+        </div>
+
+        <p id="water-percent" class="subtitle">
+            Выполнено 0%
+        </p>
+
+        <button id="water-reset" class="reset-button">
+            Сбросить данные
+        </button>
+
+    </div>
+
+</section>
+
+            <section id="workout-summary" class="screen"><p class="accent">ТРЕНИРОВКА ЗАВЕРШЕНА</p><h1>Отличная работа!</h1><div class="card history-card" id="summary-results"></div><button class="primary-button" data-screen="progress">История тренировок</button><button class="outline-button" data-screen="home">На главную</button></section>
+<section id="progress" class="screen">
+                <h1>Прогресс</h1>
+                <p class="subtitle">Твои результаты и рекорды</p>
+<div class="stats-grid" id="progress-totals"></div>
+<h2>Личные рекорды</h2><div class="card" id="personal-records"></div>
+<h2>Динамика веса</h2><div class="card"><label for="progress-exercise">Упражнение</label><select id="progress-exercise"></select><p class="subtitle">Максимальный вес отмеченного подхода за тренировку</p><div id="weight-chart"></div></div>
+<h2>История тренировок</h2><div class="card history-card" id="workout-history"></div>
+            </section>
+
+            <section id="profile" class="screen">
+                <h1>Профиль</h1>
+                <p class="subtitle">Личные данные и настройки</p>
+<div class="card"><form id="personal-form" class="food-form"><label>Имя<input id="personal-name" maxlength="40" required></label><div class="food-grid"><label>Возраст<input id="personal-age" type="number" min="1" max="120"></label><label>Рост, см<input id="personal-height" type="number" min="50" max="250" step="0.1"></label></div><label>Цель<select id="personal-target"><option>Не выбрана</option><option>Набор мышечной массы</option><option>Поддержание веса</option><option>Снижение веса</option></select></label><label>Опыт<select id="personal-experience"><option>Не указан</option><option>Новичок</option><option>Средний</option><option>Продвинутый</option></select></label><div class="food-grid"><label>Цель воды, мл<input id="personal-water" type="number" min="100" max="10000" step="50" required></label><label>Цель сна, ч<input id="personal-sleep" type="number" min="1" max="24" step="0.5" required></label></div><button class="primary-button">Сохранить профиль</button></form><p class="subtitle">Цели задаются самостоятельно, не являются медицинскими рекомендациями.</p><button class="outline-button" data-screen="nutrition">Настроить КБЖУ в питании</button></div>
+<div class="card"><h2>Вес тела</h2><form id="body-form" class="food-form"><label>Дата<input id="body-date" type="date" required></label><label>Вес, кг<input id="body-weight" type="number" min="10" max="500" step="0.1" required></label><button class="primary-button">Сохранить вес</button></form><div id="body-history"></div></div><button class="outline-button" data-screen="wellness">Сон и восстановление</button>
+            </section>
+
+        <section id="wellness" class="screen"><h1>Сон и восстановление</h1><p class="subtitle">Отдых — часть прогресса</p><div class="card"><form id="well-form" class="food-form"><label>Дата пробуждения<input id="well-date" type="date" required></label><div class="food-grid"><label>Засыпание<input id="well-bed" type="time" required></label><label>Пробуждение<input id="well-wake" type="time" required></label></div><p id="well-duration" class="accent"></p><label>Качество сна<select id="well-quality"></select></label><label>Энергия<select id="well-energy"></select></label><label>Мышечная усталость<select id="well-fatigue"></select></label><label>Самочувствие<select id="well-feeling"></select></label><button class="primary-button">Сохранить запись</button><button type="button" class="outline-button" id="well-delete">Удалить запись за дату</button></form></div><div class="card"><h2>Восстановление</h2><p id="well-advice" class="subtitle"></p></div><div class="card"><h2>История сна</h2><div id="well-history"></div></div><button class="outline-button" data-screen="home">На главную</button></section><section id="calendar" class="screen"><h1>Календарь</h1><p class="subtitle">Тренировки и отдых</p><div class="card"><div class="cal-nav"><button id="cal-prev" aria-label="Предыдущий месяц">‹</button><h2 id="cal-month"></h2><button id="cal-next" aria-label="Следующий месяц">›</button></div><div class="cal-grid" id="cal-grid"></div><p class="subtitle">🟢 Выполнено · 🔵 План · ⚪ Отдых</p></div><div class="card cal-detail"><h2 id="cal-date"></h2><div id="cal-details"></div><label for="cal-choice">План на день</label><select id="cal-choice"></select><button class="primary-button" id="cal-save">Сохранить план</button><button class="outline-button" id="cal-remove">Удалить план</button></div><button class="outline-button" data-screen="workouts">← К тренировкам</button></section></main>
+
+        <nav class="navigation">
+
+            <button class="nav-button active" data-screen="home">
+                <span>⌂</span>
+                Главная
+            </button>
+
+            <button class="nav-button" data-screen="workouts">
+                <span>🏋️</span>
+                Тренировки
+            </button>
+
+            <button class="nav-button" data-screen="nutrition">
+                <span>🍎</span>
+                Питание
+            </button>
+
+            <button class="nav-button" data-screen="progress">
+                <span>📈</span>
+                Прогресс
+            </button>
+
+            <button class="nav-button" data-screen="profile">
+                <span>👤</span>
+                Профиль
+            </button>
+
+        </nav>
+
+    </div>
+
+</body>
+</html>
