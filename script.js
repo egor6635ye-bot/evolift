@@ -969,7 +969,7 @@ setInterval(()=>{if(!auth||!auto.checked||busy)return;run(async()=>{const base=J
  const base='https://evolift-bot-egor22.msk1.amvera.tech/v1/';
  const sections=new Set(['home','workouts','nutrition','progress','profile','calendar','wellness','evolution','social','reminders','supplements']);
  const current=()=>document.querySelector('.screen.active')?.id||'home';
- const target=new URLSearchParams(location.search).get('screen');
+ const target=new URLSearchParams(location.search).get('screen') || (window.Telegram?.WebApp?.initDataUnsafe?.start_param==='admin'?'admin':null);
  const notice=$('analytics-notice'),toggle=$('analytics-toggle'),astatus=$('analytics-status');
  const dismissKey='evolift_analytics_dismissed_'+String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||'');
  let enabled=null,changing=false,dismissed=false,lastSection='',lastAt=0,prefRun=0;
@@ -993,7 +993,14 @@ setInterval(()=>{if(!auth||!auto.checked||busy)return;run(async()=>{const base=J
  }
  window.addEventListener('evolift-analytics-erased',()=>{++prefRun;enabled=false;dismissed=true;renderPref();});
  $('analytics-yes').onclick=()=>change(true);$('analytics-no').onclick=()=>{dismissed=true;try{localStorage.setItem(dismissKey,'1');}catch(e){}renderPref();};toggle.onclick=()=>change(!enabled);
- window.addEventListener('evolift-screen',e=>{visit(e.detail);if(e.detail==='profile'&&auth&&!changing)checkPref(false);if(e.detail==='admin')loadAdmin();else if($('admin-content')&&!$('admin-content').hidden){$('admin-content').hidden=true;$('admin-users').replaceChildren();}});
+ let ownerCheck=0;
+ async function checkOwner(){
+   const run=++ownerCheck,entry=$('owner-entry');entry.hidden=true;
+   if(!auth)return;
+   try{await request('admin/summary');if(run===ownerCheck)entry.hidden=false;}
+   catch(e){if(run===ownerCheck)entry.hidden=true;}
+ }
+ window.addEventListener('evolift-screen',e=>{visit(e.detail);if(e.detail==='profile'){if(auth&&!changing)checkPref(false);checkOwner();}if(e.detail==='admin')loadAdmin();else{++adminRun;allowed=false;$('admin-content').hidden=true;$('admin-users').replaceChildren();}});
  async function checkPref(record){if(!auth){renderPref();return;}const run=++prefRun;try{const r=await request('analytics');if(changing||run!==prefRun)return;enabled=r.enabled;renderPref();if(record)visit(current());}catch(e){if(enabled===null){renderPref();astatus.textContent=message(e);}}}
  const make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
  const num=n=>Number(n||0).toLocaleString('ru-RU');const date=t=>t?new Date(t).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):'Не учтён';
@@ -1013,5 +1020,5 @@ setInterval(()=>{if(!auth||!auto.checked||busy)return;run(async()=>{const base=J
  async function page(){if(!allowed)return;const run=++adminRun;$('admin-status').textContent='Загрузка списка…';$('admin-prev').disabled=true;$('admin-next').disabled=true;try{await loadUsers(run);if(run===adminRun)$('admin-status').textContent='Доступ подтверждён сервером.';}catch(e){if(run===adminRun){$('admin-status').textContent=message(e);$('admin-content').hidden=true;allowed=false;}}}
  $('admin-search').onsubmit=e=>{e.preventDefault();query=$('admin-query').value.trim();offset=0;page();};$('admin-prev').onclick=()=>{offset=Math.max(0,offset-pageSize);page();};$('admin-next').onclick=()=>{offset+=pageSize;page();};$('admin-refresh').onclick=loadAdmin;
  $('admin-bot').onclick=()=>{const url='https://t.me/EVOLIFT_fit_bot';if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(url);else location.href=url;};
- if(target==='admin')openScreen('admin');checkPref(true);
+ if(target==='admin')openScreen('admin');else if(current()==='profile')checkOwner();checkPref(true);
 })();
