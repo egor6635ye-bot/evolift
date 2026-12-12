@@ -672,3 +672,5 @@ button:focus-visible {
 #intro-dialog button{margin-top:10px;}#intro-dialog [hidden]{display:none!important;}
 
 .cloud-panel{padding:16px;margin:12px 0;border:1px solid #343a40;border-radius:16px;background:#15191d}.cloud-panel p{font-size:13px;line-height:1.5;color:#c5c8cb}.cloud-panel button{margin-top:8px;width:100%}.cloud-panel button:disabled{opacity:.45}
+
+#cloud-status{color:#c4ff00;font-weight:600}#cloud-meta{overflow-wrap:anywhere}

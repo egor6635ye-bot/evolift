@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EVOLIFT</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=121">
     <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=121" defer></script>
 </head>
 <body>
 
@@ -314,12 +314,13 @@
             </section>
 
             <section id="profile" class="screen">
-<div class="cloud-panel"><h2>Облачная синхронизация</h2><p id="cloud-status" role="status">Проверка Telegram…</p><p>По твоему согласию на сервер сохраняются тренировки, питание, вода, сон, вес, профиль и настройки. Данные привязаны к аккаунту Telegram. Пока синхронизация ручная.</p><button class="outline-button" id="cloud-save" disabled>Сохранить в облако</button><button class="outline-button" id="cloud-load" disabled>Восстановить из облака</button><button class="outline-button" id="cloud-export">Скачать локальную копию</button><button class="outline-button" id="cloud-delete" disabled>Удалить облачные данные</button></div>
+
                 <h1>Профиль</h1>
                 <p class="subtitle">Личные данные и настройки</p>
 <div class="card"><form id="personal-form" class="food-form"><label>Имя<input id="personal-name" maxlength="40" required></label><div class="food-grid"><label>Возраст<input id="personal-age" type="number" min="1" max="120"></label><label>Рост, см<input id="personal-height" type="number" min="50" max="250" step="0.1"></label></div><label>Цель<select id="personal-target"><option>Не выбрана</option><option>Набор мышечной массы</option><option>Поддержание веса</option><option>Снижение веса</option></select></label><label>Опыт<select id="personal-experience"><option>Не указан</option><option>Новичок</option><option>Средний</option><option>Продвинутый</option></select></label><div class="food-grid"><label>Цель воды, мл<input id="personal-water" type="number" min="100" max="10000" step="50" required></label><label>Цель сна, ч<input id="personal-sleep" type="number" min="1" max="24" step="0.5" required></label></div><button class="primary-button">Сохранить профиль</button></form><p class="subtitle">Цели задаются самостоятельно, не являются медицинскими рекомендациями.</p><button class="outline-button" data-screen="nutrition">Настроить КБЖУ в питании</button></div>
 <div class="card"><h2>Вес тела</h2><form id="body-form" class="food-form"><label>Дата<input id="body-date" type="date" required></label><label>Вес, кг<input id="body-weight" type="number" min="10" max="500" step="0.1" required></label><button class="primary-button">Сохранить вес</button></form><div id="body-history"></div></div><button class="outline-button" data-screen="wellness">Сон и восстановление</button><button class="outline-button" id="intro-reopen">Как пользоваться EVOLIFT</button>
-            </section>
+            <div class="cloud-panel"><h2>Облачная синхронизация</h2><p id="cloud-status" role="status" aria-live="polite">Проверка Telegram…</p><p id="cloud-meta"></p><p>По твоему согласию на сервер сохраняются тренировки, питание, вода, сон, вес, профиль и настройки. Данные привязаны к аккаунту Telegram. Пока синхронизация ручная.</p><button class="outline-button" id="cloud-save" disabled>Сохранить в облако</button><button class="outline-button" id="cloud-load" disabled>Восстановить из облака</button><button class="outline-button" id="cloud-export">Скачать локальную копию</button><button class="outline-button" id="cloud-delete" disabled>Удалить облачные данные</button></div>
+</section>
 
         <section id="wellness" class="screen"><h1>Сон и восстановление</h1><p class="subtitle">Отдых — часть прогресса</p><div class="card"><form id="well-form" class="food-form"><label>Дата пробуждения<input id="well-date" type="date" required></label><div class="food-grid"><label>Засыпание<input id="well-bed" type="time" required></label><label>Пробуждение<input id="well-wake" type="time" required></label></div><p id="well-duration" class="accent"></p><label>Качество сна<select id="well-quality"></select></label><label>Энергия<select id="well-energy"></select></label><label>Мышечная усталость<select id="well-fatigue"></select></label><label>Самочувствие<select id="well-feeling"></select></label><button class="primary-button">Сохранить запись</button><button type="button" class="outline-button" id="well-delete">Удалить запись за дату</button></form></div><div class="card"><h2>Восстановление</h2><p id="well-advice" class="subtitle"></p></div><div class="card"><h2>История сна</h2><div id="well-history"></div></div><button class="outline-button" data-screen="home">На главную</button></section><section id="calendar" class="screen"><h1>Календарь</h1><p class="subtitle">Тренировки и отдых</p><div class="card"><div class="cal-nav"><button id="cal-prev" aria-label="Предыдущий месяц">‹</button><h2 id="cal-month"></h2><button id="cal-next" aria-label="Следующий месяц">›</button></div><div class="cal-grid" id="cal-grid"></div><p class="subtitle">🟢 Выполнено · 🔵 План · ⚪ Отдых</p></div><div class="card cal-detail"><h2 id="cal-date"></h2><div id="cal-details"></div><label for="cal-choice">План на день</label><select id="cal-choice"></select><button class="primary-button" id="cal-save">Сохранить план</button><button class="outline-button" id="cal-remove">Удалить план</button></div><button class="outline-button" data-screen="workouts">← К тренировкам</button></section></main>
 
