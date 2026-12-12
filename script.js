@@ -35,6 +35,7 @@ function openScreen(screenId) {
     resetScroll();
     requestAnimationFrame(resetScroll);
     if (screenId === "calendar") renderCalendar();
+    window.dispatchEvent(new CustomEvent("evolift-screen", {detail:screenId}));
 }
 
 // Добавляем обработчики нажатий
@@ -948,7 +949,7 @@ setInterval(()=>{if(!auth||!auto.checked||busy)return;run(async()=>{const base=J
  const reminders=$('evo-reminder-list');reminders.replaceChildren();if(!s.reminders.length)line(reminders,'Напоминания выключены');s.reminders.forEach(r=>{const p=line(reminders,`${kindNames[r.kind]} · ${r.time} · ${r.days.map(d=>days[d]).join(', ')}`);button(p,'Отключить',()=>act('reminder',{kind:r.kind,enabled:false}));});}
  async function run(fn){if(busy)return;busy=true;try{await fn();}catch(e){status(e.message||'Нет соединения');}finally{busy=false;}}
  async function refresh(){return run(async()=>{render(await api('game'));status('Данные облачной копии обновлены.');});}
- async function act(action,body={}){return run(async()=>{const r=await api('game',{action,...body});if(action==='erase_game'){state=null;status('Социальные данные удалены. При следующем входе будет создан новый профиль.');$('evo-feedback-status').textContent='Социальные данные удалены.';return;}render(r);status('Сохранено.');if(action==='feedback')$('evo-feedback-status').textContent='Отзыв сохранён.';});}
+ async function act(action,body={}){return run(async()=>{const r=await api('game',{action,...body});if(action==='erase_game'){state=null;window.dispatchEvent(new Event('evolift-analytics-erased'));status('Социальные данные удалены. При следующем входе будет создан новый профиль.');$('evo-feedback-status').textContent='Социальные данные удалены.';return;}render(r);status('Сохранено.');if(action==='feedback')$('evo-feedback-status').textContent='Отзыв сохранён.';});}
  $('evo-refresh').onclick=refresh;window.addEventListener('evolift-cloud',refresh);
  document.querySelectorAll('[data-screen="evolution"],[data-screen="social"],[data-screen="reminders"]').forEach(b=>b.addEventListener('click',refresh));
  $('evo-use-tz').onclick=()=>{const offset=-new Date().getTimezoneOffset();$('evo-offset').value=offset;$('evo-zone-preview').textContent=tzText(offset)+' · сохрани настройки';};$('evo-reminder-tz').onclick=()=>{if(state)act('profile',{nickname:state.nickname,public:state.public,offset:-new Date().getTimezoneOffset()});else refresh();};
@@ -957,7 +958,60 @@ setInterval(()=>{if(!auth||!auto.checked||busy)return;run(async()=>{const base=J
  $('evo-friend-form').onsubmit=e=>{e.preventDefault();act('friend',{code:$('evo-friend-code').value});};$('evo-share').onclick=()=>{if(!state)return;const text='EVOLIFT — мой код дружбы: '+state.code;const link='https://t.me/share/url?url='+encodeURIComponent('https://t.me/EVOLIFT_fit_bot')+'&text='+encodeURIComponent(text);window.Telegram?.WebApp?.openTelegramLink(link);};
  $('evo-clan-create').onsubmit=e=>{e.preventDefault();act('create_clan',{name:$('evo-clan-name').value});};$('evo-clan-join').onsubmit=e=>{e.preventDefault();act('join_clan',{code:$('evo-clan-code').value});};
  days.forEach((d,i)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=i;input.checked=true;const caption=document.createElement('span');caption.textContent=d;label.append(input,caption);$('evo-days').append(label);});$('evo-kind').onchange=()=>{const r=state?.reminders.find(x=>x.kind===$('evo-kind').value);if(r){$('evo-time').value=r.time;document.querySelectorAll('#evo-days input').forEach(x=>x.checked=r.days.includes(Number(x.value)));}else document.querySelectorAll('#evo-days input').forEach(x=>x.checked=$('evo-kind').value!=='report'||x.value==='6');};$('evo-reminder-form').onsubmit=e=>{e.preventDefault();const ds=[...document.querySelectorAll('#evo-days input:checked')].map(x=>Number(x.value));if(!ds.length){status('Выбери дни недели.');return;}if(!state){refresh();return;}act('reminder',{kind:$('evo-kind').value,time:$('evo-time').value,days:ds,enabled:true});};
- $('evo-feedback').onsubmit=e=>{e.preventDefault();act('feedback',{text:$('evo-feedback-text').value});};$('evo-erase').onclick=()=>{if(confirm('Удалить друзей, клан (если ты владелец), награды, настройки рейтинга, отзывы и напоминания? Облачная копия тренировок останется.'))act('erase_game');};
+ $('evo-feedback').onsubmit=e=>{e.preventDefault();act('feedback',{text:$('evo-feedback-text').value});};$('evo-erase').onclick=()=>{if(confirm('Удалить друзей, клан (если ты владелец), награды, настройки рейтинга, отзывы, напоминания и статистику посещений? Облачная копия тренировок останется.'))act('erase_game');};
  const sk='evolift_supplements_v1';let entries=[];try{const a=JSON.parse(localStorage.getItem(sk));if(Array.isArray(a))entries=a;}catch(e){}$('evo-supp-date').value=dayKey(new Date());$('evo-supp-date').max=dayKey(new Date());function save(next){try{localStorage.setItem(sk,JSON.stringify(next));entries=next;renderSupp();}catch(e){alert('Не удалось сохранить запись');}}function renderSupp(){const box=$('evo-supp-list');box.replaceChildren();if(!entries.length)line(box,'Нет записей');entries.slice().reverse().forEach(x=>{const p=line(box,`${x.day} · ${x.name}${x.note?' · '+x.note:''}`);button(p,'Удалить',()=>{if(confirm('Удалить запись?'))save(entries.filter(y=>y.id!==x.id));});});}renderSupp();$('evo-supp-form').onsubmit=e=>{e.preventDefault();if(entries.length>=1000){alert('Лимит записей');return;}save([...entries,{id:crypto.randomUUID(),day:$('evo-supp-date').value,name:$('evo-supp-name').value.trim(),note:$('evo-supp-note').value.trim()}]);$('evo-supp-name').value='';$('evo-supp-note').value='';};
  const target=new URLSearchParams(location.search).get('screen');if(['home','workouts','nutrition','progress','profile','calendar','wellness','evolution','social','reminders','supplements'].includes(target))openScreen(target);if(auth&&['evolution','social','reminders'].includes(target))refresh();if(!auth)status('Для серверных функций открой EVOLIFT через Telegram.');
+})();
+
+// v1.8: optional visit analytics and server-authorized owner console.
+;(()=>{
+ const $=id=>document.getElementById(id),auth=window.Telegram?.WebApp?.initData;
+ const base='https://evolift-bot-egor22.msk1.amvera.tech/v1/';
+ const sections=new Set(['home','workouts','nutrition','progress','profile','calendar','wellness','evolution','social','reminders','supplements']);
+ const current=()=>document.querySelector('.screen.active')?.id||'home';
+ const target=new URLSearchParams(location.search).get('screen');
+ const notice=$('analytics-notice'),toggle=$('analytics-toggle'),astatus=$('analytics-status');
+ const dismissKey='evolift_analytics_dismissed_'+String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||'');
+ let enabled=null,changing=false,dismissed=false,lastSection='',lastAt=0,prefRun=0;
+ try{dismissed=localStorage.getItem(dismissKey)==='1';}catch(e){}
+ async function request(path,body){
+   if(!auth)throw Error('Открой EVOLIFT через Telegram.');
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+   try{const r=await fetch(base+path,{cache:'no-store',signal:controller.signal,headers:{Authorization:'tma '+auth,...(body?{'Content-Type':'application/json'}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{})});
+     if(!r.ok){const e=Error(r.status===403?'Доступ только владельцу EVOLIFT.':r.status===401?'Открой приложение заново через Telegram.':'Ошибка сервера '+r.status);e.status=r.status;throw e;}return await r.json();
+   }finally{clearTimeout(timeout);}
+ }
+ function message(e){return e?.name==='AbortError'?'Сервер не ответил. Попробуй ещё раз.':e?.message||'Ошибка соединения.';}
+ function renderPref(){notice.hidden=enabled!==false||dismissed||!auth;toggle.disabled=!auth||changing||enabled===null;toggle.textContent=enabled?'Отключить и удалить статистику':'Разрешить статистику';astatus.textContent=!auth?'Доступно внутри Telegram.':enabled===null?'Не удалось проверить настройку. Открой приложение заново.':enabled?'Статистика включена.':'Статистика выключена.';}
+ function visit(section){if(!enabled||changing||!sections.has(section))return;if(lastSection===section&&Date.now()-lastAt<60000)return;lastSection=section;lastAt=Date.now();request('analytics',{action:'visit',section}).then(r=>{if(!changing&&!r.enabled){enabled=false;renderPref();}}).catch(()=>{lastAt=0;});}
+ async function change(on){if(changing||enabled===null)return;if(!on&&!confirm('Отключить аналитику и удалить имя Telegram и историю посещений из статистики? Игровой профиль и облачная копия останутся.'))return;
+   changing=true;++prefRun;toggle.disabled=true;$('analytics-yes').disabled=true;$('analytics-no').disabled=true;astatus.textContent='Сохранение…';$('analytics-notice-status').textContent='Сохранение…';
+   try{const section=sections.has(current())?current():'profile';const r=await request('analytics',{action:on?'enable':'disable',section});enabled=r.enabled;dismissed=true;try{localStorage.setItem(dismissKey,'1');}catch(e){}lastSection=section;lastAt=Date.now();$('analytics-notice-status').textContent='';}
+   catch(e){const m=message(e);$('analytics-notice-status').textContent=m;changing=false;renderPref();astatus.textContent=m;return;}
+   finally{changing=false;$('analytics-yes').disabled=false;$('analytics-no').disabled=false;}
+   renderPref();
+ }
+ window.addEventListener('evolift-analytics-erased',()=>{++prefRun;enabled=false;dismissed=true;renderPref();});
+ $('analytics-yes').onclick=()=>change(true);$('analytics-no').onclick=()=>{dismissed=true;try{localStorage.setItem(dismissKey,'1');}catch(e){}renderPref();};toggle.onclick=()=>change(!enabled);
+ window.addEventListener('evolift-screen',e=>{visit(e.detail);if(e.detail==='profile'&&auth&&!changing)checkPref(false);if(e.detail==='admin')loadAdmin();else if($('admin-content')&&!$('admin-content').hidden){$('admin-content').hidden=true;$('admin-users').replaceChildren();}});
+ async function checkPref(record){if(!auth){renderPref();return;}const run=++prefRun;try{const r=await request('analytics');if(changing||run!==prefRun)return;enabled=r.enabled;renderPref();if(record)visit(current());}catch(e){if(enabled===null){renderPref();astatus.textContent=message(e);}}}
+ const make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
+ const num=n=>Number(n||0).toLocaleString('ru-RU');const date=t=>t?new Date(t).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):'Не учтён';
+ let offset=0,query='',pageSize=25,adminRun=0,allowed=false;
+ function renderSummary(s){const metrics=$('admin-metrics');metrics.replaceChildren();for(const [label,value] of [['Серверных аккаунтов',s.total],['Активны сегодня',s.today],['Активны за 7 дней',s.week],['Активны за 30 дней',s.month],['Первые входы за 7 дней',s.new_week],['Включили аналитику',s.tracked],['Облачных копий',s.copies],['Тренировок в копиях',s.workouts]]){const card=make('div',undefined,'admin-metric');card.append(make('strong',num(value)),make('span',label));metrics.append(card);}
+   const chart=$('admin-chart');chart.replaceChildren();const max=Math.max(1,...s.daily.map(d=>d.active));for(const d of s.daily){const col=make('div',undefined,'admin-chart-col'),track=make('div',undefined,'admin-chart-track'),bar=make('div',undefined,'admin-chart-bar');bar.style.height=(d.active?Math.max(4,d.active/max*100):0)+'%';track.append(bar);col.append(make('span',num(d.active),'admin-chart-value'),track,make('span',d.day.slice(8),'admin-chart-day'));col.title=d.day+': '+d.active+' активных, '+d.new+' новых';chart.append(col);}
+   chart.setAttribute('aria-label',s.daily.map(d=>d.day+': '+d.active).join('; '));$('admin-chart-note').textContent='Первые учтённые входы за 14 дней: '+num(s.daily.reduce((a,d)=>a+d.new,0))+'. Активность до согласия не учитывается.';
+   const list=$('admin-sections');list.replaceChildren();const sorted=[...s.sections].sort((a,b)=>b.users-a.users);const high=Math.max(1,...sorted.map(x=>x.users));for(const item of sorted){const row=make('div',undefined,'admin-section-row'),top=make('div',undefined,'admin-section-label'),track=make('div',undefined,'admin-section-track'),bar=make('div');top.append(make('span',item.name),make('strong',num(item.users)));bar.style.width=item.users/high*100+'%';track.append(bar);row.append(top,track);list.append(row);}
+   $('admin-as-of').textContent='Обновлено: '+date(s.as_of)+' (время устройства). Даты расчёта UTC. Тренировки — записи пользователей, не проверенные результаты.'+(s.invalid_copies?' Не удалось прочитать копий: '+s.invalid_copies+'.':'');
+ }
+ async function loadUsers(run){const r=await request('admin/users?'+new URLSearchParams({q:query,offset:String(offset),limit:String(pageSize)}));if(run!==adminRun||current()!=='admin')return;
+   const list=$('admin-users');list.replaceChildren();$('admin-list-count').textContent=r.total?'Показано '+(r.offset+1)+'–'+(r.offset+r.users.length)+' из '+r.total:'Ничего не найдено';
+   for(const u of r.users){const row=make('article',undefined,'admin-user'),top=make('div',undefined,'admin-user-top'),avatar=make('div',(u.name==='Без имени'?'?':Array.from(u.name)[0]||'?').toUpperCase(),'admin-avatar'),info=make('div');info.append(make('strong',u.name),make('p',u.username?'@'+u.username:'Код: '+u.ref,'subtitle'));top.append(avatar,info);row.append(top,make('p','Первый вход: '+date(u.first_seen),'admin-user-meta'),make('p','Последняя активность: '+date(u.last_seen),'admin-user-meta'),make('p',(u.has_copy?'Есть облачная копия':'Нет облачной копии')+' · '+(u.has_profile?'Игровой профиль':'Без игрового профиля'),'admin-user-meta'));list.append(row);}
+   $('admin-prev').disabled=r.offset===0;$('admin-next').disabled=r.offset+r.users.length>=r.total;
+ }
+ async function loadAdmin(){const run=++adminRun;allowed=false;$('admin-content').hidden=true;$('admin-users').replaceChildren();$('admin-status').textContent='Проверка доступа…';try{const s=await request('admin/summary');if(run!==adminRun||current()!=='admin')return;renderSummary(s);offset=0;await loadUsers(run);if(run!==adminRun||current()!=='admin')return;allowed=true;$('admin-content').hidden=false;$('admin-status').textContent='Доступ подтверждён сервером.';}catch(e){if(run===adminRun){$('admin-status').textContent=message(e);$('admin-content').hidden=true;}}}
+ async function page(){if(!allowed)return;const run=++adminRun;$('admin-status').textContent='Загрузка списка…';$('admin-prev').disabled=true;$('admin-next').disabled=true;try{await loadUsers(run);if(run===adminRun)$('admin-status').textContent='Доступ подтверждён сервером.';}catch(e){if(run===adminRun){$('admin-status').textContent=message(e);$('admin-content').hidden=true;allowed=false;}}}
+ $('admin-search').onsubmit=e=>{e.preventDefault();query=$('admin-query').value.trim();offset=0;page();};$('admin-prev').onclick=()=>{offset=Math.max(0,offset-pageSize);page();};$('admin-next').onclick=()=>{offset+=pageSize;page();};$('admin-refresh').onclick=loadAdmin;
+ $('admin-bot').onclick=()=>{const url='https://t.me/EVOLIFT_fit_bot';if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(url);else location.href=url;};
+ if(target==='admin')openScreen('admin');checkPref(true);
 })();
