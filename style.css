@@ -670,3 +670,5 @@ button:focus-visible {
 #intro-icon{font-size:48px;margin:18px 0;}#intro-title{font-size:25px;margin:12px 0;}#intro-text{color:var(--muted);line-height:1.55;}
 .intro-dots{display:flex;justify-content:center;gap:8px;margin:24px 0;}.intro-dots span{width:8px;height:8px;border-radius:50%;background:#50575b;}.intro-dots .current{background:var(--accent);}
 #intro-dialog button{margin-top:10px;}#intro-dialog [hidden]{display:none!important;}
+
+.cloud-panel{padding:16px;margin:12px 0;border:1px solid #343a40;border-radius:16px;background:#15191d}.cloud-panel p{font-size:13px;line-height:1.5;color:#c5c8cb}.cloud-panel button{margin-top:8px;width:100%}.cloud-panel button:disabled{opacity:.45}

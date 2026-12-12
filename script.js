@@ -895,3 +895,21 @@ profile();loadWell();renderWeight();el('body-date').onchange();
  el('intro-skip').onclick=finish;dialog.addEventListener('cancel',e=>{e.preventDefault();finish();});el('intro-reopen').onclick=start;
  try{if(localStorage.getItem(key)!=='1')start();}catch(e){start();}
 })();
+
+;(()=>{
+const keys=['evolift_calendar','evolift_custom_workouts','evolift_food_v1','evolift_product_db','evolift_water','evolift_wellness_v1','evolift_workout_history','evolift_intro_v1'];
+const url='https://evolift-bot-egor22.msk1.amvera.tech/v1/state';
+const el=id=>document.getElementById('cloud-'+id), status=t=>el('status').textContent=t;
+const auth=window.Telegram?.WebApp?.initData;
+const buttons=['save','load','delete'];
+let busy=false;
+function local(){return Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]).filter(([k,v])=>v!==null));}
+function exportCopy(){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([JSON.stringify(local(),null,2)],{type:'application/json'}));a.href=u;a.download='EVOLIFT-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+async function request(method='GET',body){const r=await fetch(url,{method,headers:{Authorization:'tma '+auth,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error(({401:'Открой приложение заново через Telegram.',409:'Облачные данные изменились. Проверь их перед повторной записью.',413:'Слишком большой объём данных.'})[r.status]||'Ошибка сервера '+r.status);return r.json();}
+async function run(fn){if(busy)return;busy=true;buttons.forEach(k=>el(k).disabled=true);try{await fn();}catch(e){status(e.message||'Ошибка соединения');}finally{busy=false;buttons.forEach(k=>el(k).disabled=!auth);}}
+el('export').onclick=()=>{try{exportCopy();}catch(e){status('Не удалось скачать копию.');}};
+el('save').onclick=()=>run(async()=>{const remote=await request();const data=local();if(!Object.keys(data).length)throw Error('Нет локальных данных для сохранения.');if(!confirm(Object.keys(remote.data).length?'Заменить существующую облачную копию данными этого устройства? Старые облачные данные будут перезаписаны.':'Сохранить личные данные из приложения на сервере EVOLIFT?'))return;await request('PUT',{revision:remote.revision,data});status('Облачная копия сохранена.');});
+el('load').onclick=()=>run(async()=>{const remote=await request();if(!Object.keys(remote.data).length)throw Error('Облачная копия пока отсутствует.');for(const [k,v] of Object.entries(remote.data)){if(!keys.includes(k)||typeof v!=='string')throw Error('Некорректная копия');JSON.parse(v);}if(!confirm('Заменить локальные данные облачной копией? Сначала скачай локальную копию, если она нужна.'))return;const old=local();try{localStorage.setItem('evolift_before_cloud_restore',JSON.stringify(old));for(const k of keys){if(Object.hasOwn(remote.data,k))localStorage.setItem(k,remote.data[k]);else localStorage.removeItem(k);}}catch(e){for(const k of keys){if(Object.hasOwn(old,k))localStorage.setItem(k,old[k]);else localStorage.removeItem(k);}throw Error('Не удалось восстановить данные.');}location.reload();});
+el('delete').onclick=()=>run(async()=>{if(!confirm('Удалить облачную копию? Локальные данные останутся.'))return;await request('DELETE');status('Облачная копия удалена.');});
+if(auth){run(async()=>{const remote=await request();status(Object.keys(remote.data).length?'Облачная копия доступна.':'Telegram подтверждён. Облачной копии пока нет.');});}else status('Для облачного сохранения открой EVOLIFT через Telegram.');
+})();
