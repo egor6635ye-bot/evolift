@@ -159,7 +159,7 @@ async function hookAtlas() {
   }
   try {
     const [T, { GLTFLoader }, { DRACOLoader }, { mergeGeometries }] = await Promise.all(
-      ['three.mjs', 'GLTFLoader.js', 'DRACOLoader.js', 'BufferGeometryUtils.js'].map((x) => import(asset(x))),
+      ['three.module.js', 'GLTFLoader.js', 'DRACOLoader.js', 'BufferGeometryUtils.js'].map((x) => import(asset(x))),
     )
     if (dead) return
     let canvas = document.createElement('canvas'),
@@ -326,7 +326,7 @@ async function hookAtlas() {
     if (!dead) {
       flat = true
       render()
-      toast('3D недоступно. Открыта 2D-карта')
+      toast(e.message === 'WebGL' ? 'WebGL 2 недоступен. Открыта 2D-карта' : 'Модель не загрузилась. Открыта 2D-карта')
     }
   }
 }
