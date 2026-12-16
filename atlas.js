@@ -99,7 +99,7 @@ function turn(a, z = 0) {
   atlasPaint?.()
 }
 function selectMuscle(k) {
-  if (!Object.hasOwn(muscles, k)) return
+  if (!owns(muscles, k)) return
   muscle = k
   let info = $('#muscleDetail')
   if (!info) return
@@ -256,7 +256,7 @@ async function hookAtlas() {
       light.position.set(x, y, z)
       scene.add(light)
     }
-    el.replaceChildren(canvas)
+    replaceContents(el, canvas)
     let drag = null,
       ray = new T.Raycaster(),
       ang = pose.angle,

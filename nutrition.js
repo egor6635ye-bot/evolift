@@ -343,7 +343,7 @@ function findFood(m = 'Завтрак', menu = false, ingredient = false) {
               encodeURIComponent(q) +
               '&fields=') +
           fields,
-        { signal: AbortSignal.timeout(14000) },
+        { signal: deadline(14000) },
       )
       let d = await r.json()
       if (id !== token) return

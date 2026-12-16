@@ -4,7 +4,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault()
   installPrompt = e
 })
-// Separate Telegram 1.x writes from the 2.0 schema during the staged Amvera rollout.
+// The health probe is only for web sign-in. Telegram verifies the actual account directly.
 const onPages = location.hostname === 'egor6635ye-bot.github.io'
 let releaseCheck = null, releaseState = ''
 function checkRelease() {
@@ -13,7 +13,7 @@ function checkRelease() {
   releaseCheck = (async () => {
     try {
       const r = await fetch(new URL('../health', apiURL), {
-        cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(6500)
+        cache: 'no-store', credentials: 'omit', signal: deadline(6500)
       })
       const data = await r.json()
       if (r.ok && data.status === 'ok') {
@@ -30,21 +30,14 @@ function checkRelease() {
   return releaseCheck
 }
 async function start() {
-  if (!fileMode && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {})
-  const telegram = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')
-  if (telegram && onPages) {
-    const status = await checkRelease()
-    if (status === 'ready') {
-      try { localStorage.setItem('ev2.serverSeen', '1') } catch {}
-    } else {
-      let seen = false
-      try { seen = !!localStorage.getItem('ev2.serverSeen') } catch {}
-      if (status === 'legacy' || !seen) {
-        location.replace('./legacy/index.html' + location.search + location.hash)
-        return
-      }
-    }
-  }
+  connectWorker()
+  const launch = new URLSearchParams(location.hash.slice(1))
+  const telegram = launch.get('tgWebAppData') || window.Telegram?.WebApp?.initData
+  const params = new URLSearchParams(location.search)
+  const requested = params.get('screen') || launch.get('tgWebAppStartParam')
+  const wantsGuide = requested === 'rpe' || requested === 'rir'
+  // Keep the splash informative during authentication, including slow connections.
+  root.innerHTML = '<div class="launchStatus" role="status">' + (telegram ? 'Открываем дневник…' : 'Загружаем EVOLIFT…') + '</div>'
   if (telegram) {
     let sdk = document.createElement('script')
     sdk.src = 'https://telegram.org/js/telegram-web-app.js'
@@ -53,29 +46,41 @@ async function start() {
       t?.ready()
       t?.expand()
     }
-    document.head.append(sdk)
+    if (!window.Telegram?.WebApp) document.head.append(sdk)
+    else sdk.onload()
   }
-  await pack('exercises')
+  if (!window.EX) await pack('exercises')
   initExercises()
   let old
   try {
-    session = JSON.parse(sessionStorage.getItem('ev2.session') || 'null')
+    try { session = JSON.parse(sessionStorage.getItem('ev2.session') || 'null') } catch { session = null }
+    if (telegram && session?.auth !== 'tma ' + telegram) session = null
     if (telegram && !sessionStorage.getItem('ev2.skip')) {
       let auth = 'tma ' + telegram
       try {
-        let me = await api('me', null, 'GET', auth)
+        let me = await api('me', null, 'GET', auth, 5500)
+        if (!/^[1-9]\d*$/.test(me.uid) || !me.key) throw Error('Нет данных аккаунта')
+        releaseState = 'ready'
         session = { ...me, auth }
         sessionStorage.setItem('ev2.session', JSON.stringify(session))
       } catch (e) {
-        if (session?.auth !== auth) session = null
-        toast(e.message)
+        if (e.status === 401 || e.status === 403 || session?.auth !== auth) session = null
+        if (!session) {
+          sessionStorage.removeItem('ev2.session')
+          telegramWarning = e.status === 401
+            ? 'Сессия истекла. Открой бота заново. Пока записи сохраняются отдельно на устройстве.'
+            : 'Облако недоступно. Записи в гостевом дневнике останутся на этом устройстве.'
+        } else toast('Нет связи. Открыта локальная копия дневника')
       }
     }
     await openVault()
     if (session && !dirty && !revision) {
       if (session.uid < 0) auto = true
       else if (navigator.onLine) {
-        let remote = await api('state').catch(() => null)
+        let remote = await api('state', null, 'GET', session.auth, 7000).catch(() => {
+          toast('Облачная копия не загружена. Проверь подключение в профиле')
+          return null
+        })
         if (remote && Object.keys(remote.data).length) S = unpack(remote.data)
         if (remote) {
           revision = remote.revision
@@ -96,7 +101,8 @@ async function start() {
     blocked = true
     toast('Дневник не загружен. Сохранение отключено для защиты данных')
   }
-  let target = new URLSearchParams(location.search).get('screen')
+  let target = wantsGuide ? (S.active ? 'gym' : 'workouts') : requested
+  if (target === 'workout') target = S.active ? 'gym' : 'workouts'
   if (target === 'reminders') target = 'social'
   if (target === 'supplements') {
     target = 'nutrition'
@@ -106,7 +112,8 @@ async function start() {
   day = today()
   go(target || (S.active ? 'gym' : 'home'), false)
   setTimeout(() => $('#boot')?.remove(), lite() ? 0 : 960)
-  if (old)
+  if (wantsGuide) effortGuide()
+  else if (old)
     modal(
       'Найдены данные EVOLIFT 1.x',
       note(
@@ -122,7 +129,10 @@ async function start() {
         ) +
         btn('Позже', dismiss),
     )
-  if (session && !blocked) synchronize()
+  if (session && !blocked) {
+    if (document.querySelector('meta[name="evolift-cached"]')) connection('Локальная копия · синхронизация при подключении')
+    else synchronize()
+  }
   setInterval(tick, 400)
   setInterval(() => {
     if (!document.hidden) {
@@ -135,7 +145,7 @@ async function start() {
     }
   }, 30000)
 }
-window.addEventListener('online', () => synchronize())
+window.addEventListener('online', () => { synchronize(); checkClient() })
 window.addEventListener('offline', () => connection('Офлайн · изменения останутся на устройстве'))
 addEventListener('storage', (e) => {
   if (!session && e.key === guestKey) {

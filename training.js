@@ -150,6 +150,7 @@ function programs() {
         render()
       },
     )}${flex(
+      btn('Таблица RPE / RIR', effortGuide, 'BookOpen', 'effortLink'),
       btn('Календарь', () => go('calendar'), 'CalendarDays'),
       btn('Подобрать', generator, 'Shuffle'),
       primary('Собрать', () => builder()),

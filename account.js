@@ -57,7 +57,7 @@ function authCard() {
       await checkRelease()
       if (box.isConnected && !session) box.outerHTML = authCard()
     }
-    if (!releaseState) queueMicrotask(refresh)
+    if (!releaseState) Promise.resolve().then(refresh)
     return '<div id="accessStatus">' + box('Аккаунт',
       note(message[releaseState] || 'Проверяем подключение…') +
       (releaseState ? flex(btn('Проверить подключение', refresh, 'RefreshCw'), btn('Скачать дневник', backup, 'Download')) : ''),
@@ -318,7 +318,7 @@ function profile() {
      ),
    'Lock',
  )}
- ${box('EVOLIFT 2.0', note('Локальные ориентиры из EVOLIFT 1.8 · USDA FoodData Central через Priyan A · Open Food Facts (ODbL) · Free Exercise DB · Lucide · Three.js · Z-Anatomy. Значения и оценки ориентировочные.') + btn('Как начать', () => modal('Первые шаги', row('Настрой личные цели', 'Сон, вода и питание', editGoals) + row('Выбери программу', 'Зал или дом', () => go('workouts')) + row('Отметь сон', 'Получи оценку готовности', wellForm)), 'Info'), 'Info')}</div></div>`
+ ${box('EVOLIFT ' + appVersion, (fileMode ? '' : btn('Проверить обновления', () => checkClient(true), 'RefreshCw')) + note('Локальные ориентиры из EVOLIFT 1.8 · USDA FoodData Central через Priyan A · Open Food Facts (ODbL) · Free Exercise DB · Lucide · Three.js · Z-Anatomy. Значения и оценки ориентировочные.') + btn('Как начать', () => modal('Первые шаги', row('Настрой личные цели', 'Сон, вода и питание', editGoals) + row('Выбери программу', 'Зал или дом', () => go('workouts')) + row('Отметь сон', 'Получи оценку готовности', wellForm)), 'Info'), 'Info')}</div></div>`
 }
 const reminderTypes = {
   water: 'Вода',
@@ -569,7 +569,7 @@ function coach() {
  )}
  ${box(
    'Словарь',
-   Object.entries({
+   btn('Таблица RPE / RIR', effortGuide, 'BookOpen', 'effortLink') + Object.entries({
      RPE: 'Ощущаемая трудность подхода по шкале от 1 до 10.',
      RIR: 'Оценка числа повторений, которые можно было бы сделать с той же техникой.',
      '1ПМ': 'Оценка веса на одно повторение. Это не рекомендация пробовать максимум.',

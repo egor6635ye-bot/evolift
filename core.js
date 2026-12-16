@@ -3,6 +3,7 @@ const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
   root = $('#shell'),
   sheet = $('#sheet')
+supportSheet(sheet)
 const esc = (x) =>
   String(x ?? '').replace(
     /[<>"'&]/g,
@@ -31,7 +32,7 @@ const num = (n, k = 1) => Number(n).toLocaleString('ru', { maximumFractionDigits
   tidy = (s) =>
     String(s || '')
       .toLowerCase()
-      .replaceAll('ё', 'е')
+      .replace(/ё/g, 'е')
       .trim()
 const brand = $('#boot').innerHTML,
   motionMedia = matchMedia('(prefers-reduced-motion: reduce)'),
@@ -128,7 +129,7 @@ function dismiss() {
   disposePanel = null
   document.body.append($('#toast'))
   if (sheet.open) sheet.close()
-  sheet.replaceChildren()
+  replaceContents(sheet)
   gc()
 }
 function modal(title, contents, wide = false) {

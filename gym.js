@@ -143,23 +143,12 @@ function gym() {
    ),
    x.sets.length > 1
      ? ib('Minus', 'Убрать последний подход', () => {
-         if (x.sets.at(-1).done) return toast('Сними отметку')
+         if (x.sets[x.sets.length - 1].done) return toast('Сними отметку')
          x.sets.pop()
          save()
        })
      : '',
-   btn(
-     'RPE / RIR',
-     () =>
-       modal(
-         'Интенсивность',
-         note(
-           'RPE — насколько тяжёлым был подход, от 1 до 10. RIR — сколько повторов осталось в запасе. Оба поля необязательны. Разминка учитывается в журнале, но исключается из рекордов. Дроп — подход со снижением веса.',
-         ),
-       ),
-     'Info',
-     'ghost',
-   ),
+   btn('Таблица RPE / RIR', effortGuide, 'BookOpen', 'effortLink'),
  )}
  <section class="panel timer"><div class="between"><div><small>Отдых</small><strong id="rest"></strong></div>${flex(
    ib('Minus', 'Минус 15 секунд', () => adjustRest(-15)),

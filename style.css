@@ -2190,3 +2190,42 @@ canvas:active {
     flex: none;
   }
 }
+
+/* RPE / RIR */
+.effortIntro { font-size: 17px; line-height: 1.35; font-weight: 700 }
+.effortTarget { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.effortTarget label { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px }
+.effortTarget select { width: 84px; height: 44px; padding: 0 7px; color: var(--lime); font-weight: 700 }
+.effortTarget small { text-align: right }
+.effortScale { padding: 0 12px; background: var(--bg); border-radius: 17px; border: 1px solid var(--line) }
+.effortLine {
+  display: grid; width: 100%; padding: 8px 0; grid-template-columns: 44px 40px 1fr;
+  align-items: center; gap: 10px; text-align: left; font-size: 13px; font-weight: 400;
+  line-height: 1.35; min-height: 49px; border-radius: 0; border-top: 1px solid var(--line)
+}
+.effortLine > :nth-child(-n+2) { text-align: center; font-variant-numeric: tabular-nums }
+.effortLine strong { font-size: 16px }
+.effortLegend { border: 0; min-height: 35px; font-size: 11px; color: var(--dim); font-weight: 700 }
+.effortScale.picker .effortLine { grid-template-columns: 44px 40px 1fr 16px }
+.effortScore { font-size: 16px; background: var(--tone); color: #141615; padding: 5px 0; border-radius: 9px }
+.effortLine .icon { color: var(--dim) }
+.effortLine.effortTier0 { --tone: #ff9985 }
+.effortLine.effortTier1 { --tone: #ffc574 }
+.effortLine.effortTier2 { --tone: #c0fa39 }
+.effortLine.effortTier3 { --tone: #85dfc7 }
+button.effortLine:hover,button.effortLine:focus-visible { background: var(--shade) }
+.effortLink { color: var(--lime); padding-inline: 8px }
+.telegramStatus { margin-bottom: 16px; padding: 10px 14px; border-radius: 14px; background: var(--card2); font-size: 13px }
+.telegramStatus button { color: var(--lime); padding: 0 4px }
+dialog:not([open]) { display: none }
+dialog.polyfill[open] { position: fixed; z-index: 250; top: 4vh; bottom: 0; left: 0; right: 0; overflow-y: auto; box-shadow: 0 0 0 120vmax #000a }
+@supports not (height: 1dvh) { dialog { max-height: 90vh } }
+@media (max-width: 380px) {
+  .effortLine { gap: 6px; font-size: 12px }
+  .effortLegend { font-size: 11px }
+  .effortScale { padding: 0 8px }
+  .effortTarget label { font-size: 12px }
+  .effortTarget small { max-width: 90px; font-size: 12px }
+}
+.launchStatus { position: fixed; top: 54%; left: 0; width: 100%; color: var(--dim); text-align: center }
+#clientNotices:empty { display: none }

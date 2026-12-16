@@ -176,7 +176,7 @@ function unpack(data) {
     const extra = JSON.parse(data.evolift_v2)
     if (extra?.schema !== 2) throw Error('Неизвестная версия дневника')
     for (const k of Object.keys(s))
-      if (Object.hasOwn(extra, k) && !Object.hasOwn(legacyKeys, k)) s[k] = extra[k]
+      if (owns(extra, k) && !owns(legacyKeys, k)) s[k] = extra[k]
   }
   for (let [k, id] of Object.entries(legacyKeys)) if (data[id] != null) s[k] = JSON.parse(data[id])
   if (data.evolift_water) {
@@ -207,7 +207,7 @@ function snapshot(s = S) {
 function backup() {
   fileSave('EVOLIFT-' + today() + '.json', JSON.stringify(snapshot(), null, 2))
 }
-async function api(path, body, method = body ? 'POST' : 'GET', auth = session?.auth) {
+async function api(path, body, method = body ? 'POST' : 'GET', auth = session?.auth, timeout = 12000) {
   if (!navigator.onLine) throw Error('Нет сети. Повтори при подключении')
   if (fileMode) throw Error('Облако доступно в серверной версии EVOLIFT')
   let r
@@ -215,7 +215,7 @@ async function api(path, body, method = body ? 'POST' : 'GET', auth = session?.a
     r = await fetch(apiURL + path, {
       cache: 'no-store',
       method,
-      signal: AbortSignal.timeout(path === 'coach' ? 46000 : 12000),
+      signal: deadline(path === 'coach' ? 46000 : timeout),
       headers: {
         ...(auth ? { Authorization: auth } : {}),
         ...(body ? { 'Content-Type': 'application/json' } : {}),
@@ -225,10 +225,11 @@ async function api(path, body, method = body ? 'POST' : 'GET', auth = session?.a
   } catch {
     throw Error('Нет связи с сервером. Проверь интернет')
   }
-  let v = await r.json().catch(() => ({}))
+  let v = await r.json().catch(() => null)
+  if (r.ok && r.status !== 204 && (!v || typeof v !== 'object')) throw Error('Сервер не вернул данные')
   if (!r.ok || r.status === 204) {
     let er = Error(
-      typeof v.detail === 'string' && /[а-яё]/i.test(v.detail)
+      typeof v?.detail === 'string' && /[а-яё]/i.test(v.detail)
         ? v.detail
         : {
             401: 'Требуется повторный вход',
@@ -288,7 +289,7 @@ function storeLocal() {
     localStorage.setItem(key, JSON.stringify(v))
     return Promise.resolve()
   }
-  const clone = structuredClone(v),
+  const clone = typeof structuredClone === 'function' ? structuredClone(v) : copy(v),
     secret = session.key
   saveChain = saveChain.catch(() => {}).then(async () => disk('put', key, await crypt(clone, secret)))
   return saveChain

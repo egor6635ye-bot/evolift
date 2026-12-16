@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b0c0e"><meta name="color-scheme" content="dark light">
+<meta name="evolift-version" content="__VERSION__">
+<title>EVOLIFT · Обзор дня</title>
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="assets/mark.svg">
+<style>__STYLE__</style>
+</head><body>
+<div id="boot"><div class="brand"><svg viewBox="0 0 46 36" width="48" fill="currentColor"><path d="M10 2h35L38 10H7Z"/><path d="M6 14h30l-7 8H3Z"/><path d="M2 26h25l-7 8H0Z"/></svg>EVOLIFT</div></div>
+<div id="shell"></div><dialog id="sheet" aria-labelledby="modalHeading"></dialog><div class="notice" role="status" id="toast"></div>
+
+<noscript>Для запуска EVOLIFT включи JavaScript.</noscript>
+<script>
+window.setTimeout(function () {
+  var el = document.getElementById('shell')
+  if (el && (!el.firstElementChild || el.querySelector('.launchStatus'))) {
+    var msg = document.createElement('div')
+    msg.style.cssText = 'position:fixed;left:8%;top:30%;right:8%;text-align:center;z-index:250;background:#17191c;padding:24px;border-radius:20px'
+    msg.innerHTML = '<p>Загрузка затянулась. Проверь интернет или обнови Telegram и браузер.</p><button class="primary">Повторить запуск</button>'
+    msg.querySelector('button').onclick = function(){ window.location.reload() }
+    el.appendChild(msg)
+  }
+}, 16000)
+</script>
+<script>__SCRIPT__</script>
+<!-- EVOLIFT complete -->
+</body></html>

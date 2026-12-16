@@ -63,8 +63,8 @@ function home() {
     dates = Object.keys(S.well.weight)
       .sort()
       .filter((d) => d <= day),
-    last = S.well.weight[dates.at(-1)],
-    prev = S.well.weight[dates.at(-2)]
+    last = S.well.weight[dates[dates.length - 1]],
+    prev = S.well.weight[dates[dates.length - 2]]
   let widgets = {
     hero,
     workout: nextCard,
@@ -94,7 +94,7 @@ function home() {
     mass: () =>
       box(
         'Вес и шаги',
-        `<div class="big"><strong>${last ? num(last) : '—'}</strong> кг</div>${note((prev ? 'Изменение ' + num(last - prev) + ' кг · ' : '') + (last ? short(dates.at(-1)) : 'Добавь первое измерение'))}${P().steps ? bar(((S.steps[day] || 0) / P().steps) * 100) : ''}${btn('Добавить замер', measure, 'Plus')}`,
+        `<div class="big"><strong>${last ? num(last) : '—'}</strong> кг</div>${note((prev ? 'Изменение ' + num(last - prev) + ' кг · ' : '') + (last ? short(dates[dates.length - 1]) : 'Добавь первое измерение'))}${P().steps ? bar(((S.steps[day] || 0) / P().steps) * 100) : ''}${btn('Добавить замер', measure, 'Plus')}`,
         'Scale',
         ib('ArrowUpRight', 'Аналитика', () => go('progress')),
       ),
@@ -108,7 +108,7 @@ function home() {
             (rewards()
               .filter((x) => x[1])
               .sort((a, b) => a[1].localeCompare(b[1]))
-              .at(-1)?.[0] || 'Впереди первая награда'),
+              .slice(-1)[0]?.[0] || 'Впереди первая награда'),
         )}${btn('Мои задания', dailyDetail, 'Zap')}`,
         'Trophy',
         ib('ArrowUpRight', 'Награды', () => go('evolution')),
@@ -209,7 +209,7 @@ function render() {
   disposeScreen?.()
   disposeScreen = null
   uiEpoch++
-  if (!Object.hasOwn(routes, screenId) || (screenId === 'gym' && !S.active)) screenId = 'home'
+  if (!owns(routes, screenId) || (screenId === 'gym' && !S.active)) screenId = 'home'
   let [name, icon, fn] = routes[screenId],
     homePage = screenId === 'home'
   let theme = S.theme === 'light'
@@ -248,7 +248,7 @@ function render() {
               )
             : ''
         }</div><div class="actions">${homePage ? ib('SlidersHorizontal', 'Настроить обзор', customize, 'soft desktopOnly') : ''}${S.active ? ib('Timer', 'Продолжить тренировку', () => go('gym'), 'primary') : ''}${btn('<span>Добавить</span>', quick, 'Plus', 'primary add', 'aria-label="Добавить"')}</div></header>
- ${blocked ? note('Локальное хранилище недоступно. Скачай резервную копию перед выходом.') : ''}${fn()}<footer>EVOLIFT <i></i> ENGINEER YOUR EVOLUTION</footer></main>`
+ <div id="clientNotices">${clientNotices()}</div>${blocked ? note('Локальное хранилище недоступно. Скачай резервную копию перед выходом.') : ''}${fn()}<footer>EVOLIFT <i></i> ENGINEER YOUR EVOLUTION</footer></main>`
   gc()
   if (screenId === 'workouts' && trainingTab === 'library') hookLibrary()
   if (screenId === 'gym') hookGym()
